@@ -137,6 +137,7 @@ export function ModalProjects({ onCreated }: ModalProjectsProps) {
         initial_date: string | null; finish_date: string | null; pre_payment: number | null;
         hosting: string | null; domain: string | null; cloud_storage: boolean;
         cloud_storage_date: string | null;
+        next_step: string | null;
         clients: { id: string; name: string; alias: string } | null;
       };
       const rawProject = project as unknown as RawProject;
@@ -302,7 +303,7 @@ export function ModalProjects({ onCreated }: ModalProjectsProps) {
                 Siguiente
               </Button>
             ) : (
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" loading={isSubmitting}>
                 {isSubmitting ? "Creando..." : "Crear proyecto"}
               </Button>
             )}

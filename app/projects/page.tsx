@@ -8,14 +8,17 @@ import { Sidebar } from "@/components/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ProjectCardList from "./components/projectCards";
 import { useEffect, useState } from "react";
-import { ProjectModal } from "./components/projectModal";
 import { ModalProjects } from "./components/createProject";
 import { EditProject } from "./components/editProject";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { runWithFeedback } from "@/lib/feedback";
+import { useConfirm } from "@/components/confirm-dialog";
 
 export default function ProyectosPage() {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [projectDetail, setProjectDetail] = useState<ProjectRecord>();
+  const router = useRouter();
+  const [confirm, confirmDialog] = useConfirm();
   const [editingProject, setEditingProject] = useState<ProjectRecord>();
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,6 +41,7 @@ export default function ProyectosPage() {
             initial_date: string | null; finish_date: string | null; pre_payment: number | null;
             hosting: string | null; domain: string | null; cloud_storage: boolean;
             cloud_storage_date: string | null;
+            next_step: string | null;
             clients: { id: string; name: string; alias: string } | null;
           };
           if (!cancelled) {
@@ -69,22 +73,22 @@ export default function ProyectosPage() {
   }, []);
 
   const deleteProject = async (projectId: string) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("projects")
-        .delete()
-        .eq("id", projectId);
-      if (error) throw error;
-
-      setProjects((prev) => prev.filter((p) => p.id !== projectId));
-      setProjectDetail((prev) => (prev?.id === projectId ? undefined : prev));
-      toast.success("Proyecto eliminado correctamente");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo eliminar el proyecto"
-      );
-    }
+    const project = projects.find((p) => p.id === projectId);
+    const ok = await confirm({
+      title: "¿Eliminar proyecto?",
+      description: `"${project?.name ?? "El proyecto"}" se eliminará junto con sus tareas y registros de bitácora.`,
+      confirmLabel: "Eliminar proyecto",
+    });
+    if (!ok) return;
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase.from("projects").delete().eq("id", projectId);
+        if (error) throw error;
+        setProjects((prev) => prev.filter((p) => p.id !== projectId));
+      },
+      { loading: "Eliminando proyecto...", success: "Proyecto eliminado", error: "No se pudo eliminar el proyecto" }
+    );
   };
 
   const handleCreatedProject = (project: ProjectRecord) => {
@@ -93,7 +97,6 @@ export default function ProyectosPage() {
 
   const handleUpdatedProject = (updated: ProjectRecord) => {
     setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    setProjectDetail((prev) => (prev?.id === updated.id ? updated : prev));
     setEditingProject(undefined);
   };
 
@@ -111,7 +114,7 @@ export default function ProyectosPage() {
         <DashboardHeader />
         <div className="flex flex-1">
           <Sidebar />
-          <main className="flex-1 pb-16 lg:pb-0">
+          <main className="min-w-0 flex-1 pb-20 lg:pb-0">
             <div className="container mx-auto p-4 md:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -145,14 +148,11 @@ export default function ProyectosPage() {
                 <TabsContent value="todos">
                   <ProjectCardList
                     titulo="Todos los proyectos"
-                    descripcion={
-                      isLoading
-                        ? "Cargando proyectos..."
-                        : "Lista completa de proyectos y su estado actual."
-                    }
+                    descripcion="Lista completa de proyectos y su estado actual."
                     proyectos={projects}
                     onDelete={deleteProject}
-                    onViewProject={(id) => setProjectDetail(projects.find((p) => p.id === id))}
+                    onViewProject={(id) => router.push(`/projects/${id}`)}
+                    isLoading={isLoading}
                     onEditProject={openEdit}
                   />
                 </TabsContent>
@@ -162,7 +162,8 @@ export default function ProyectosPage() {
                     descripcion="Trabajo en curso y próximos vencimientos."
                     proyectos={activeProjects}
                     onDelete={deleteProject}
-                    onViewProject={(id) => setProjectDetail(projects.find((p) => p.id === id))}
+                    onViewProject={(id) => router.push(`/projects/${id}`)}
+                    isLoading={isLoading}
                     onEditProject={openEdit}
                   />
                 </TabsContent>
@@ -172,7 +173,8 @@ export default function ProyectosPage() {
                     descripcion="Historial de entregas finalizadas."
                     proyectos={completedProjects}
                     onDelete={deleteProject}
-                    onViewProject={(id) => setProjectDetail(projects.find((p) => p.id === id))}
+                    onViewProject={(id) => router.push(`/projects/${id}`)}
+                    isLoading={isLoading}
                     onEditProject={openEdit}
                   />
                 </TabsContent>
@@ -182,7 +184,8 @@ export default function ProyectosPage() {
                     descripcion="Proyectos pausados o cerrados sin continuidad."
                     proyectos={discontinuedProjects}
                     onDelete={deleteProject}
-                    onViewProject={(id) => setProjectDetail(projects.find((p) => p.id === id))}
+                    onViewProject={(id) => router.push(`/projects/${id}`)}
+                    isLoading={isLoading}
                     onEditProject={openEdit}
                   />
                 </TabsContent>
@@ -192,15 +195,7 @@ export default function ProyectosPage() {
         </div>
         <MobileNav />
       </div>
-      <ProjectModal
-        projectDetail={projectDetail}
-        setProjectDetail={setProjectDetail}
-        onDelete={deleteProject}
-        onEdit={(p) => {
-          setProjectDetail(undefined);
-          setEditingProject(p);
-        }}
-      />
+      {confirmDialog}
       <EditProject
         project={editingProject}
         open={!!editingProject}

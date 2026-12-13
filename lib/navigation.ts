@@ -1,15 +1,15 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BookOpen,
   Briefcase,
   CalendarDays,
   CheckSquare,
-  Clock,
   CreditCard,
+  Hammer,
   LayoutDashboard,
   Settings,
   Users,
   Wrench,
-  Hammer,
 } from "lucide-react";
 
 export interface NavigationItem {
@@ -18,18 +18,49 @@ export interface NavigationItem {
   icon: LucideIcon;
 }
 
-export const primaryNavigation: NavigationItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/projects", label: "Proyectos", icon: Briefcase },
-  { href: "/clients", label: "Clientes", icon: Users },
-  { href: "/maintenance", label: "Mantenimientos", icon: Wrench },
-  { href: "/work", label: "Trabajos", icon: Hammer },
-  { href: "/invoices", label: "Facturación", icon: CreditCard },
-  { href: "/tasks", label: "Tareas", icon: CheckSquare },
-  { href: "/time", label: "Registro de tiempo", icon: Clock },
-  { href: "/calendar", label: "Calendario", icon: CalendarDays },
-  { href: "/profile", label: "Configuración", icon: Settings },
+export interface NavigationGroup {
+  label: string;
+  items: NavigationItem[];
+}
+
+export const navigationGroups: NavigationGroup[] = [
+  {
+    label: "Día a día",
+    items: [
+      { href: "/", label: "Hoy", icon: LayoutDashboard },
+      { href: "/log", label: "Bitácora", icon: BookOpen },
+      { href: "/tasks", label: "Tareas", icon: CheckSquare },
+      { href: "/calendar", label: "Calendario", icon: CalendarDays },
+    ],
+  },
+  {
+    label: "Gestión",
+    items: [
+      { href: "/projects", label: "Proyectos", icon: Briefcase },
+      { href: "/clients", label: "Clientes", icon: Users },
+      { href: "/work", label: "Trabajos", icon: Hammer },
+      { href: "/maintenance", label: "Mantenimientos", icon: Wrench },
+      { href: "/invoices", label: "Facturación", icon: CreditCard },
+    ],
+  },
+  {
+    label: "Cuenta",
+    items: [{ href: "/profile", label: "Configuración", icon: Settings }],
+  },
 ];
 
-// Dashboard, Proyectos, Clientes, Mantenimientos, Trabajos
-export const mobileNavigation = primaryNavigation.slice(0, 5);
+export const primaryNavigation: NavigationItem[] = navigationGroups.flatMap(
+  (group) => group.items
+);
+
+export const mobileNavigation: NavigationItem[] = [
+  { href: "/", label: "Hoy", icon: LayoutDashboard },
+  { href: "/log", label: "Bitácora", icon: BookOpen },
+  { href: "/projects", label: "Proyectos", icon: Briefcase },
+  { href: "/tasks", label: "Tareas", icon: CheckSquare },
+  { href: "/clients", label: "Clientes", icon: Users },
+];
+
+export function isNavItemActive(href: string, pathname: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}

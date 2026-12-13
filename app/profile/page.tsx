@@ -84,6 +84,10 @@ export default function PerfilPage() {
       toast.error("Ingresá una nueva contraseña");
       return;
     }
+    if (newPassword.length < 8) {
+      toast.error("La contraseña tiene que tener al menos 8 caracteres");
+      return;
+    }
     if (newPassword !== confirmPassword) {
       toast.error("Las contraseñas no coinciden");
       return;
@@ -119,7 +123,7 @@ export default function PerfilPage() {
       <DashboardHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 pb-16 lg:pb-0">
+        <main className="min-w-0 flex-1 pb-20 lg:pb-0">
           <div className="container mx-auto p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -251,7 +255,7 @@ export default function PerfilPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-end gap-2">
-                    <Button onClick={handleSaveProfile} disabled={isSaving}>
+                    <Button onClick={handleSaveProfile} loading={isSaving}>
                       {isSaving ? "Guardando..." : "Guardar Cambios"}
                     </Button>
                   </CardFooter>
@@ -289,7 +293,7 @@ export default function PerfilPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-end">
-                    <Button onClick={handleChangePassword} disabled={isSaving}>
+                    <Button onClick={handleChangePassword} loading={isSaving}>
                       Actualizar Contraseña
                     </Button>
                   </CardFooter>
@@ -461,7 +465,7 @@ export default function PerfilPage() {
                     </div>
                   </CardContent>
                   <CardFooter className="flex justify-end gap-2">
-                    <Button onClick={handleSaveProfile} disabled={isSaving}>
+                    <Button onClick={handleSaveProfile} loading={isSaving}>
                       {isSaving ? "Guardando..." : "Guardar Información"}
                     </Button>
                   </CardFooter>

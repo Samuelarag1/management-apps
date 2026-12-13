@@ -126,6 +126,7 @@ export function EditProject({ project, open, onOpenChange, onUpdated }: EditProj
         initial_date: string | null; finish_date: string | null; pre_payment: number | null;
         hosting: string | null; domain: string | null; cloud_storage: boolean;
         cloud_storage_date: string | null;
+        next_step: string | null;
         clients: { id: string; name: string; alias: string } | null;
       };
       const raw = updated as unknown as RawProject;
@@ -269,7 +270,7 @@ export function EditProject({ project, open, onOpenChange, onUpdated }: EditProj
                 Siguiente
               </Button>
             ) : (
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" loading={isSubmitting}>
                 {isSubmitting ? "Guardando..." : "Guardar cambios"}
               </Button>
             )}

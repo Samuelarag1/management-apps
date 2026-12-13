@@ -28,6 +28,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CreateInvoice } from "./components/createInvoice";
 import { useDeferredValue, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { runWithFeedback } from "@/lib/feedback";
+import { useConfirm } from "@/components/confirm-dialog";
 import { formatPrice } from "@/utils/numberUtils";
 
 const STATUS_LABELS: Record<InvoiceStatus, string> = {
@@ -198,37 +200,40 @@ export default function FacturasPage() {
     return () => { cancelled = true; };
   }, []);
 
+  const [confirm, confirmDialog] = useConfirm();
+
   const handleMarkPaid = async (id: string) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("invoices")
-        .update({ status: "pagada" })
-        .eq("id", id);
-      if (error) throw error;
-      setInvoices((prev) =>
-        prev.map((inv) => (inv.id === id ? { ...inv, status: "pagada" } : inv))
-      );
-      toast.success("Pago registrado");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo registrar el pago"
-      );
-    }
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase
+          .from("invoices")
+          .update({ status: "pagada" })
+          .eq("id", id);
+        if (error) throw error;
+        setInvoices((prev) =>
+          prev.map((inv) => (inv.id === id ? { ...inv, status: "pagada" } : inv))
+        );
+      },
+      { loading: "Registrando pago...", success: "Pago registrado", error: "No se pudo registrar el pago" }
+    );
   };
 
   const handleDelete = async (id: string) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.from("invoices").delete().eq("id", id);
-      if (error) throw error;
-      setInvoices((prev) => prev.filter((inv) => inv.id !== id));
-      toast.success("Factura eliminada");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo eliminar la factura"
-      );
-    }
+    const ok = await confirm({
+      title: "¿Eliminar factura?",
+      description: "Esta acción no se puede deshacer.",
+    });
+    if (!ok) return;
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase.from("invoices").delete().eq("id", id);
+        if (error) throw error;
+        setInvoices((prev) => prev.filter((inv) => inv.id !== id));
+      },
+      { loading: "Eliminando factura...", success: "Factura eliminada", error: "No se pudo eliminar la factura" }
+    );
   };
 
   const handleCreated = (invoice: InvoiceRecord) => {
@@ -262,7 +267,7 @@ export default function FacturasPage() {
       <DashboardHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 pb-16 lg:pb-0">
+        <main className="min-w-0 flex-1 pb-20 lg:pb-0">
           <div className="container mx-auto p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -407,6 +412,7 @@ export default function FacturasPage() {
         </main>
       </div>
       <MobileNav />
+      {confirmDialog}
     </div>
   );
 }

@@ -147,7 +147,7 @@ export function EditClient({ client, open, onOpenChange, onUpdated }: EditClient
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Guardando..." : "Guardar cambios"}
             </Button>
           </DialogFooter>

@@ -29,6 +29,7 @@ export interface ProjectRecord {
   domain: string | null;
   cloud_storage: boolean;
   cloud_storage_date: string | null;
+  next_step: string | null;
   client_id: string | null;
   client: ProjectClientSummary | null;
 }
@@ -143,15 +144,12 @@ export interface WorkItemRecord {
   projects: { name: string } | null;
 }
 
-export interface DashboardSummary {
-  projectCount: number;
-  activeProjectCount: number;
-  completedProjectCount: number;
-  clientCount: number;
-  totalRevenue: number;
-}
-
-export interface ApiErrorPayload {
-  message: string;
-  issues?: unknown;
+export interface LogEntryRecord {
+  id: string;
+  created_at: string;
+  project_id: string | null;
+  entry_date: string;
+  content: string;
+  hours: number | null;
+  projects: { id: string; name: string } | null;
 }

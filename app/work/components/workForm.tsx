@@ -27,6 +27,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, type Control, type UseFormRegister, type SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { todayISO } from "@/utils/dateUtils";
 
 interface WorkFormValues {
   title: string;
@@ -41,7 +42,7 @@ interface WorkFormValues {
 
 type RawProj = { id: string; name: string; client_id: string | null };
 
-const today = new Date().toISOString().split("T")[0];
+const today = todayISO();
 
 const defaultValues: WorkFormValues = {
   title: "",
@@ -193,7 +194,7 @@ function WorkFormFields({
       </div>
 
       <DialogFooter>
-        <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+        <Button type="submit" loading={isSubmitting} className="w-full sm:w-auto">
           {isSubmitting ? "Guardando..." : submitLabel}
         </Button>
       </DialogFooter>
@@ -253,8 +254,7 @@ export function CreateWorkItem({ onCreated }: CreateWorkItemProps) {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("No autenticado");
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: item, error } = await (supabase as any)
+      const { data: item, error } = await supabase
         .from("work_items")
         .insert({
           user_id: user.id,
@@ -388,8 +388,7 @@ export function EditWorkItem({
     if (!item) return;
     try {
       const supabase = createClient();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: updated, error } = await (supabase as any)
+      const { data: updated, error } = await supabase
         .from("work_items")
         .update({
           title: data.title,

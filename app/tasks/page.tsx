@@ -29,6 +29,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CreateTask } from "./components/createTask";
 import { useDeferredValue, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { runWithFeedback } from "@/lib/feedback";
+import { useConfirm } from "@/components/confirm-dialog";
 
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
   baja: "Baja",
@@ -238,36 +240,43 @@ export default function TareasPage() {
     return () => { cancelled = true; };
   }, []);
 
+  const [confirm, confirmDialog] = useConfirm();
+
+  // Actualización optimista: se marca al instante y se revierte si falla.
   const handleToggle = async (id: string, newStatus: TaskStatus) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("tasks")
-        .update({ status: newStatus })
-        .eq("id", id);
-      if (error) throw error;
+    const previous = tasks.find((t) => t.id === id)?.status;
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: newStatus } : t))
+    );
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("tasks")
+      .update({ status: newStatus })
+      .eq("id", id);
+    if (error && previous) {
       setTasks((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, status: newStatus } : t))
+        prev.map((t) => (t.id === id ? { ...t, status: previous } : t))
       );
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo actualizar la tarea"
-      );
+      toast.error(error.message || "No se pudo actualizar la tarea");
     }
   };
 
   const handleDelete = async (id: string) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.from("tasks").delete().eq("id", id);
-      if (error) throw error;
-      setTasks((prev) => prev.filter((t) => t.id !== id));
-      toast.success("Tarea eliminada");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo eliminar la tarea"
-      );
-    }
+    const task = tasks.find((t) => t.id === id);
+    const ok = await confirm({
+      title: "¿Eliminar tarea?",
+      description: task ? `"${task.title}" se eliminará definitivamente.` : undefined,
+    });
+    if (!ok) return;
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase.from("tasks").delete().eq("id", id);
+        if (error) throw error;
+        setTasks((prev) => prev.filter((t) => t.id !== id));
+      },
+      { loading: "Eliminando tarea...", success: "Tarea eliminada", error: "No se pudo eliminar la tarea" }
+    );
   };
 
   const handleCreated = (task: TaskRecord) => {
@@ -290,7 +299,7 @@ export default function TareasPage() {
       <DashboardHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 pb-16 lg:pb-0">
+        <main className="min-w-0 flex-1 pb-20 lg:pb-0">
           <div className="container mx-auto p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -361,6 +370,7 @@ export default function TareasPage() {
         </main>
       </div>
       <MobileNav />
+      {confirmDialog}
     </div>
   );
 }

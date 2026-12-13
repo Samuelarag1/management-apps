@@ -1,6 +1,7 @@
 "use client";
 
-import { getClientStatusClassName } from "@/lib/status";
+import { getClientStatusClassName, getProjectStatusClassName, getProjectStatusLabel } from "@/lib/status";
+import Link from "next/link";
 import type { ClientRecord } from "@/types/entities";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,23 @@ export function ClientModal({
             <Row label="Proyectos asociados">
               {clientDetail.projects.length}
             </Row>
+            {clientDetail.projects.length > 0 ? (
+              <ul className="space-y-1 rounded-md border p-1.5">
+                {clientDetail.projects.map((project) => (
+                  <li key={project.id}>
+                    <Link
+                      href={`/projects/${project.id}`}
+                      className="flex items-center justify-between gap-2 rounded px-2 py-1.5 transition-colors hover:bg-accent"
+                    >
+                      <span className="truncate">{project.name}</span>
+                      <Badge className={getProjectStatusClassName(project.status)}>
+                        {getProjectStatusLabel(project.status)}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
             <div className="flex justify-end gap-2 pt-2">
               <Button
@@ -68,10 +86,7 @@ export function ClientModal({
               <Button
                 variant="destructive"
                 size="icon"
-                onClick={async () => {
-                  await onDelete?.(clientDetail.id);
-                  setClientDetail(undefined);
-                }}
+                onClick={() => void onDelete?.(clientDetail.id)}
               >
                 <Trash2 className="h-4 w-4" />
                 <span className="sr-only">Eliminar</span>

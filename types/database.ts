@@ -62,6 +62,7 @@ export type Database = {
           domain: string | null;
           cloud_storage: boolean;
           cloud_storage_date: string | null;
+          next_step: string | null;
         };
         Insert: {
           id?: string;
@@ -79,6 +80,7 @@ export type Database = {
           domain?: string | null;
           cloud_storage?: boolean;
           cloud_storage_date?: string | null;
+          next_step?: string | null;
         };
         Update: {
           id?: string;
@@ -96,6 +98,7 @@ export type Database = {
           domain?: string | null;
           cloud_storage?: boolean;
           cloud_storage_date?: string | null;
+          next_step?: string | null;
         };
         Relationships: [];
       };
@@ -228,6 +231,72 @@ export type Database = {
           status?: string;
           start_date?: string;
           notes?: string | null;
+        };
+        Relationships: [];
+      };
+      work_items: {
+        Row: {
+          id: string;
+          created_at: string;
+          user_id: string;
+          project_id: string | null;
+          client_id: string | null;
+          title: string;
+          description: string | null;
+          amount: number;
+          hours: number | null;
+          work_date: string;
+          status: string;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          user_id: string;
+          project_id?: string | null;
+          client_id?: string | null;
+          title: string;
+          description?: string | null;
+          amount?: number;
+          hours?: number | null;
+          work_date?: string;
+          status?: string;
+        };
+        Update: {
+          project_id?: string | null;
+          client_id?: string | null;
+          title?: string;
+          description?: string | null;
+          amount?: number;
+          hours?: number | null;
+          work_date?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      log_entries: {
+        Row: {
+          id: string;
+          created_at: string;
+          user_id: string;
+          project_id: string | null;
+          entry_date: string;
+          content: string;
+          hours: number | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          user_id: string;
+          project_id?: string | null;
+          entry_date?: string;
+          content: string;
+          hours?: number | null;
+        };
+        Update: {
+          project_id?: string | null;
+          entry_date?: string;
+          content?: string;
+          hours?: number | null;
         };
         Relationships: [];
       };

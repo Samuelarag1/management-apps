@@ -51,19 +51,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-            <Briefcase className="h-6 w-6 text-primary-foreground" />
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-800 shadow-[0_0_32px_hsl(var(--primary)/0.4)]">
+            <Briefcase className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold">Gestor de proyectos</h1>
+          <h1 className="text-2xl font-bold">Administra</h1>
           <p className="text-muted-foreground">
             Inicia sesión para gestionar tus proyectos
           </p>
         </div>
 
-        <Card>
+        <Card className="border-primary/20 bg-card/80 backdrop-blur">
           <CardHeader>
             <CardTitle>Iniciar sesión</CardTitle>
             <CardDescription>
@@ -101,7 +101,7 @@ export default function LoginPage() {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="w-full" loading={loading}>
                   {loading ? "Iniciando sesión..." : "Iniciar sesión"}
                 </Button>
               </div>

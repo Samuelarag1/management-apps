@@ -14,23 +14,23 @@ export function getProjectStatusLabel(status: string | null | undefined) {
 export function getProjectStatusClassName(status: string | null | undefined) {
   switch (status) {
     case "completo":
-      return "bg-green-700 text-white";
+      return "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300";
     case "activo":
-      return "bg-blue-600 text-white";
+      return "border-primary/30 bg-primary/15 text-primary hover:bg-primary/20";
     case "descontinuado":
-      return "bg-red-600 text-white";
+      return "border-red-500/30 bg-red-500/15 text-red-700 hover:bg-red-500/20 dark:text-red-300";
     default:
-      return "bg-muted text-foreground";
+      return "bg-muted text-muted-foreground";
   }
 }
 
 export function getClientStatusClassName(status: string | null | undefined) {
   switch (status?.toLowerCase()) {
     case "activo":
-      return "bg-green-700 text-white";
+      return "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300";
     case "inactivo":
-      return "bg-amber-600 text-white";
+      return "border-amber-500/30 bg-amber-500/15 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300";
     default:
-      return "bg-muted text-foreground";
+      return "bg-muted text-muted-foreground";
   }
 }

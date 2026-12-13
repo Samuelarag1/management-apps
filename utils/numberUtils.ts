@@ -11,3 +11,10 @@ export function formatPrice(
     maximumFractionDigits: 2,
   }).format(normalizedValue);
 }
+
+/** 1.5 → "1,5 h"; null → "—" */
+export function formatHours(value: number | null | undefined): string {
+  if (value == null || Number.isNaN(value)) return "—";
+  const rounded = Math.round(value * 100) / 100;
+  return `${rounded.toLocaleString("es-AR", { maximumFractionDigits: 2 })} h`;
+}

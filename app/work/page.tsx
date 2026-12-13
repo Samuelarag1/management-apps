@@ -28,6 +28,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreateWorkItem, EditWorkItem } from "./components/workForm";
 import { useDeferredValue, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { runWithFeedback } from "@/lib/feedback";
+import { useConfirm } from "@/components/confirm-dialog";
 import { formatPrice } from "@/utils/numberUtils";
 import { formatDate } from "@/utils/dateUtils";
 
@@ -152,8 +154,7 @@ export default function TrabajosPage() {
     async function load() {
       try {
         const supabase = createClient();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data, error } = await (supabase as any)
+        const { data, error } = await supabase
           .from("work_items")
           .select("*, clients(name, alias), projects(name)")
           .order("work_date", { ascending: false });
@@ -176,17 +177,24 @@ export default function TrabajosPage() {
     };
   }, []);
 
+  const [confirm, confirmDialog] = useConfirm();
+
   const handleDelete = async (id: string) => {
-    try {
-      const supabase = createClient();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase as any).from("work_items").delete().eq("id", id);
-      if (error) throw error;
-      setItems((prev) => prev.filter((m) => m.id !== id));
-      toast.success("Trabajo eliminado");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo eliminar");
-    }
+    const item = items.find((m) => m.id === id);
+    const ok = await confirm({
+      title: "¿Eliminar trabajo?",
+      description: item ? `"${item.title}" se eliminará definitivamente.` : undefined,
+    });
+    if (!ok) return;
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase.from("work_items").delete().eq("id", id);
+        if (error) throw error;
+        setItems((prev) => prev.filter((m) => m.id !== id));
+      },
+      { loading: "Eliminando trabajo...", success: "Trabajo eliminado", error: "No se pudo eliminar" }
+    );
   };
 
   const handleCreated = (item: WorkItemRecord) => {
@@ -227,7 +235,7 @@ export default function TrabajosPage() {
       <DashboardHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 pb-16 lg:pb-0">
+        <main className="min-w-0 flex-1 pb-20 lg:pb-0">
           <div className="container mx-auto p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -337,6 +345,7 @@ export default function TrabajosPage() {
         </main>
       </div>
       <MobileNav />
+      {confirmDialog}
       <EditWorkItem
         item={editingItem}
         open={!!editingItem}

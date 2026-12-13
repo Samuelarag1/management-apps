@@ -32,6 +32,7 @@ import SpinnerOverlay from "@/components/spinner-overlay";
 import { ClientModal } from "./components/userDetails";
 import { EditClient } from "./components/editClient";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/confirm-dialog";
 
 export default function ClientesPage() {
   const [clients, setClients] = useState<ClientRecord[]>([]);
@@ -89,7 +90,15 @@ export default function ClientesPage() {
     ].some((value) => value.toLowerCase().includes(query));
   });
 
+  const [confirm, confirmDialog] = useConfirm();
+
   const handleOnDelete = async (id: string) => {
+    const client = clients.find((c) => c.id === id);
+    const ok = await confirm({
+      title: "¿Eliminar cliente?",
+      description: `${client?.name ?? "El cliente"} se eliminará. Sus proyectos quedarán sin cliente asignado.`,
+    });
+    if (!ok) return;
     try {
       setIsDeleting(true);
       const supabase = createClient();
@@ -124,7 +133,7 @@ export default function ClientesPage() {
         <DashboardHeader />
         <div className="flex flex-1">
           <Sidebar />
-          <main className="flex-1 pb-16 lg:pb-0">
+          <main className="min-w-0 flex-1 pb-20 lg:pb-0">
             <div className="container mx-auto p-4 md:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -285,6 +294,7 @@ export default function ClientesPage() {
           </main>
         </div>
         <MobileNav />
+        {confirmDialog}
       </div>
       {isDeleting ? <SpinnerOverlay /> : null}
       <ClientModal

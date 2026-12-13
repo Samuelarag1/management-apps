@@ -123,7 +123,7 @@ export function ModalClients({ title, onCreated }: ModalClientsProps) {
             <Input id="location" {...register("location")} placeholder="Córdoba, Argentina" />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+            <Button type="submit" loading={isSubmitting} className="w-full sm:w-auto">
               {isSubmitting ? "Guardando..." : "Crear cliente"}
             </Button>
           </DialogFooter>

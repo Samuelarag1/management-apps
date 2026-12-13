@@ -27,6 +27,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { todayISO } from "@/utils/dateUtils";
 
 interface MaintenanceFormValues {
   name: string;
@@ -41,7 +42,7 @@ interface MaintenanceFormValues {
 
 type RawProj = { id: string; name: string; client_id: string | null };
 
-const today = new Date().toISOString().split("T")[0];
+const today = todayISO();
 
 const defaultValues: MaintenanceFormValues = {
   name: "",
@@ -207,7 +208,7 @@ export function CreateMaintenance({ onCreated }: CreateMaintenanceProps) {
           </div>
 
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Creando..." : "Crear mantenimiento"}
             </Button>
           </DialogFooter>

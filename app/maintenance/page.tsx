@@ -29,6 +29,8 @@ import { CreateMaintenance } from "./components/createMaintenance";
 import { EditMaintenance } from "./components/editMaintenance";
 import { useDeferredValue, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { runWithFeedback } from "@/lib/feedback";
+import { useConfirm } from "@/components/confirm-dialog";
 import { formatPrice } from "@/utils/numberUtils";
 
 const STATUS_LABELS: Record<MaintenanceStatus, string> = {
@@ -262,39 +264,45 @@ export default function MantenimientosPage() {
     };
   }, []);
 
+  const [confirm, confirmDialog] = useConfirm();
+
   const handleToggle = async (id: string, newStatus: MaintenanceStatus) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("maintenances")
-        .update({ status: newStatus })
-        .eq("id", id);
-      if (error) throw error;
-      setItems((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, status: newStatus } : m))
-      );
-      toast.success(
-        newStatus === "activo" ? "Mantenimiento activado" : "Mantenimiento pausado"
-      );
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo actualizar"
-      );
-    }
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase
+          .from("maintenances")
+          .update({ status: newStatus })
+          .eq("id", id);
+        if (error) throw error;
+        setItems((prev) =>
+          prev.map((m) => (m.id === id ? { ...m, status: newStatus } : m))
+        );
+      },
+      {
+        loading: "Actualizando...",
+        success: newStatus === "activo" ? "Mantenimiento activado" : "Mantenimiento pausado",
+        error: "No se pudo actualizar",
+      }
+    );
   };
 
   const handleDelete = async (id: string) => {
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.from("maintenances").delete().eq("id", id);
-      if (error) throw error;
-      setItems((prev) => prev.filter((m) => m.id !== id));
-      toast.success("Mantenimiento eliminado");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "No se pudo eliminar"
-      );
-    }
+    const item = items.find((m) => m.id === id);
+    const ok = await confirm({
+      title: "¿Eliminar mantenimiento?",
+      description: item ? `"${item.name}" se eliminará definitivamente.` : undefined,
+    });
+    if (!ok) return;
+    await runWithFeedback(
+      async () => {
+        const supabase = createClient();
+        const { error } = await supabase.from("maintenances").delete().eq("id", id);
+        if (error) throw error;
+        setItems((prev) => prev.filter((m) => m.id !== id));
+      },
+      { loading: "Eliminando...", success: "Mantenimiento eliminado", error: "No se pudo eliminar" }
+    );
   };
 
   const handleCreated = (m: MaintenanceRecord) => {
@@ -329,7 +337,7 @@ export default function MantenimientosPage() {
       <DashboardHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 pb-16 lg:pb-0">
+        <main className="min-w-0 flex-1 pb-20 lg:pb-0">
           <div className="container mx-auto p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -451,6 +459,7 @@ export default function MantenimientosPage() {
         </main>
       </div>
       <MobileNav />
+      {confirmDialog}
       <EditMaintenance
         maintenance={editingItem}
         open={!!editingItem}

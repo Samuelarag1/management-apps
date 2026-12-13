@@ -18,7 +18,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LoadingBlock } from "@/components/ui/spinner";
 import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 
 interface ProjectCardListProps {
   titulo: string;
@@ -27,12 +29,24 @@ interface ProjectCardListProps {
   onDelete?: (id: string) => Promise<void>;
   onViewProject?: (id: string) => void;
   onEditProject?: (id: string) => void;
+  isLoading?: boolean;
+}
+
+function ProjectLink({ proyecto, className = "" }: { proyecto: ProjectRecord; className?: string }) {
+  return (
+    <Link
+      href={`/projects/${proyecto.id}`}
+      className={`truncate font-medium transition-colors hover:text-primary hover:underline ${className}`}
+    >
+      {proyecto.name}
+    </Link>
+  );
 }
 
 function domainUrgencyClass(days: number | null): string {
   if (days === null) return "text-muted-foreground";
   if (days <= 30) return "text-destructive font-semibold";
-  if (days <= 90) return "text-amber-600 dark:text-amber-400 font-medium";
+  if (days <= 90) return "text-warning font-medium";
   return "text-muted-foreground";
 }
 
@@ -74,7 +88,7 @@ function ActionsDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => onViewProject?.(proyecto.id)}>
-          Ver detalles
+          Abrir proyecto
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onEditProject?.(proyecto.id)}>
           Editar proyecto
@@ -98,6 +112,7 @@ const ProjectCardList = ({
   onDelete,
   onViewProject,
   onEditProject,
+  isLoading = false,
 }: ProjectCardListProps) => (
   <Card>
     <CardHeader>
@@ -105,7 +120,9 @@ const ProjectCardList = ({
       <CardDescription>{descripcion}</CardDescription>
     </CardHeader>
     <CardContent>
-      {proyectos.length === 0 ? (
+      {isLoading ? (
+        <LoadingBlock label="Cargando proyectos..." />
+      ) : proyectos.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No hay proyectos para mostrar en esta sección.
         </p>
@@ -128,7 +145,7 @@ const ProjectCardList = ({
                   key={proyecto.id}
                   className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] items-center gap-3 p-3 text-sm"
                 >
-                  <div className="font-medium truncate">{proyecto.name}</div>
+                  <ProjectLink proyecto={proyecto} />
                   <div className="text-muted-foreground truncate">
                     {proyecto.client?.alias ?? proyecto.client?.name ?? "—"}
                   </div>
@@ -166,7 +183,7 @@ const ProjectCardList = ({
                   className="grid grid-cols-[2fr_1fr_1fr_auto] items-center gap-3 p-3 text-sm"
                 >
                   <div>
-                    <p className="font-medium truncate">{proyecto.name}</p>
+                    <ProjectLink proyecto={proyecto} className="block" />
                     <p className="text-xs text-muted-foreground">{formatDate(proyecto.finish_date)}</p>
                   </div>
                   <div className="text-muted-foreground truncate">
@@ -194,7 +211,7 @@ const ProjectCardList = ({
               <div key={proyecto.id} className="rounded-lg border p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold leading-tight">{proyecto.name}</p>
+                    <ProjectLink proyecto={proyecto} className="block font-semibold leading-tight" />
                     <p className="text-sm text-muted-foreground">
                       {proyecto.client?.alias ?? proyecto.client?.name ?? "Sin cliente"}
                     </p>

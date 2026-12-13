@@ -27,6 +27,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { todayISO } from "@/utils/dateUtils";
 
 interface InvoiceFormValues {
   invoice_number: string;
@@ -41,7 +42,7 @@ interface InvoiceFormValues {
   notes: string;
 }
 
-const today = new Date().toISOString().split("T")[0];
+const today = todayISO();
 
 const defaultValues: InvoiceFormValues = {
   invoice_number: "",
@@ -91,7 +92,7 @@ export function CreateInvoice({ onCreated }: CreateInvoiceProps) {
         id: string; name: string; description: string | null; price: number | null;
         status: string; pre_payment: number | null; finish_date: string | null;
         initial_date: string | null; hosting: string | null; domain: string | null;
-        cloud_storage: boolean; cloud_storage_date: string | null; client_id: string | null;
+        cloud_storage: boolean; cloud_storage_date: string | null; next_step: string | null; client_id: string | null;
         clients: { id: string; name: string; alias: string } | null;
       };
       setProjects(
@@ -300,7 +301,7 @@ export function CreateInvoice({ onCreated }: CreateInvoiceProps) {
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Creando..." : "Crear factura"}
             </Button>
           </DialogFooter>

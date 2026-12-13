@@ -198,7 +198,7 @@ export function EditMaintenance({ maintenance, open, onOpenChange, onUpdated }: 
           </div>
 
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Guardando..." : "Guardar cambios"}
             </Button>
           </DialogFooter>

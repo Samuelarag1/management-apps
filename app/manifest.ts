@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Freelance Manager",
-    short_name: "FreelanceMgr",
+    name: "Administra",
+    short_name: "Administra",
     description: "Gestión de proyectos, clientes y mantenimientos freelance",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#7c3aed",
+    background_color: "#0c0813",
+    theme_color: "#0c0813",
     orientation: "portrait",
     categories: ["productivity", "business"],
     icons: [
@@ -30,21 +30,9 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
-      {
-        name: "Proyectos",
-        url: "/projects",
-        description: "Ver todos los proyectos",
-      },
-      {
-        name: "Clientes",
-        url: "/clients",
-        description: "Ver todos los clientes",
-      },
-      {
-        name: "Mantenimientos",
-        url: "/maintenance",
-        description: "Ver mantenimientos activos",
-      },
+      { name: "Hoy", url: "/", description: "Resumen del día" },
+      { name: "Bitácora", url: "/log", description: "Registrar lo que hiciste" },
+      { name: "Proyectos", url: "/projects", description: "Ver todos los proyectos" },
     ],
     related_applications: [],
     prefer_related_applications: false,

@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Moon, Sun } from "lucide-react";
+import { User, LogOut, Moon, Sun, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +44,11 @@ export function DashboardHeader() {
       setIsLoggingOut(true);
       const supabase = createClient();
       await supabase.auth.signOut();
+      // Borra cualquier caché del navegador (versiones viejas del service worker).
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
       router.push("/login");
       router.refresh();
     } catch {
@@ -65,12 +70,12 @@ export function DashboardHeader() {
     .slice(0, 2);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-primary px-4 text-primary-foreground md:px-6">
-      <Link
-        href="/"
-        className="text-2xl font-black md:block md:text-3xl"
-      >
-        Administra
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
+      <Link href="/" className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-purple-800 text-sm font-black text-white shadow-[0_0_20px_hsl(var(--primary)/0.35)]">
+          A
+        </span>
+        <span className="text-lg font-bold tracking-tight">Administra</span>
       </Link>
 
       <div className="flex items-center gap-2">
@@ -78,7 +83,7 @@ export function DashboardHeader() {
           variant="ghost"
           size="icon"
           onClick={toggleTheme}
-          className="shrink-0 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          className="shrink-0 text-muted-foreground"
           aria-label="Cambiar tema"
         >
           {mounted && resolvedTheme === "dark" ? (
@@ -93,7 +98,7 @@ export function DashboardHeader() {
             <Button
               variant="ghost"
               size="icon"
-              className="shrink-0 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+              className="shrink-0 text-muted-foreground"
             >
               <User className="h-5 w-5" />
               <span className="sr-only">Perfil</span>
@@ -118,8 +123,18 @@ export function DashboardHeader() {
               <Link href="/profile">Perfil</Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
-              <LogOut className="mr-2 h-4 w-4" />
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                void handleLogout();
+              }}
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <LogOut className="mr-2 h-4 w-4" />
+              )}
               {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
             </DropdownMenuItem>
           </DropdownMenuContent>

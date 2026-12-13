@@ -77,7 +77,7 @@ export function CreateTask({ onCreated }: CreateTaskProps) {
         id: string; name: string; description: string | null; price: number | null;
         status: string; pre_payment: number | null; finish_date: string | null;
         initial_date: string | null; hosting: string | null; domain: string | null;
-        cloud_storage: boolean; cloud_storage_date: string | null; client_id: string | null;
+        cloud_storage: boolean; cloud_storage_date: string | null; next_step: string | null; client_id: string | null;
         clients: { id: string; name: string; alias: string } | null;
       };
       setProjects(
@@ -252,7 +252,7 @@ export function CreateTask({ onCreated }: CreateTaskProps) {
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Creando..." : "Crear tarea"}
             </Button>
           </DialogFooter>
